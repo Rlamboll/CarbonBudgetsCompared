@@ -9,57 +9,59 @@ and decomposes the differences between recently published estimates.
 
 ## Contents
 
-| Notebook | Produces | Runtime |
-|---|---|---|
-| `DrawSchematicPlots.ipynb` | Figure 1, the schematic of the four approaches. Writes `./output/Approach1.png` to `Approach4.png` and `./output/Approaches_combined.png` | minutes |
-| `ApplyMethodsToAR6DB.ipynb` | Table 1, the four approaches recomputed on the AR6 database with FaIR and MAGICC. Also Figure 2c and 2d, scenario eTCRE for C1 and C4 pathways | minutes, the database load dominates |
-| `CalcTCRE_eff.ipynb` | Figure 2a and 2b, historical eTCRE over varying periods. Also the whole-period eTCRE, the 2020 against 2025 vintage comparison, and the 35-year recalculation of Melnikova et al. | minutes |
-| `plot_waterfall_of_change.ipynb` | Figure 3, the waterfall decomposing published estimates as deviations from AR6 WG1. Writes `rcb_waterfall.png`. Self-contained, all values are hard-coded constants at the top | seconds |
+| Notebook | Produces | Needs AR6 database | Runtime |
+|---|---|---|---|
+| `DrawSchematicPlots.ipynb` | Figure 1, the schematic of the four approaches. Writes `./output/Approach1.png` to `Approach4.png` and `./output/Approaches_combined.png` | yes, metadata from the first cells, full database for Approaches 3 and 4 | minutes |
+| `ApplyMethodsToAR6DB.ipynb` | Table 1, the four approaches recomputed on the AR6 database with FaIR and MAGICC. Also Figure 2c and 2d, scenario eTCRE for C1 and C4 pathways | yes, throughout | minutes, the database load dominates |
+| `CalcTCRE_eff.ipynb` | Figure 2a and 2b, historical eTCRE over varying periods. Also the whole-period eTCRE, the 2020 against 2025 vintage comparison, and the 35-year recalculation of Melnikova et al. Its final section compares exceedance and peak-warming budgets across AR6 scenarios | only from cell 32, the scenario comparison; everything above runs on observations | minutes |
+| `plot_waterfall_of_change.ipynb` | Figure 3, the waterfall decomposing published estimates as deviations from AR6 WG1. Writes `rcb_waterfall.png`. Self-contained, all values are hard-coded constants at the top | no | seconds |
 
 There is also one script, `check_inputs.py`, described under Input data below.
 
-Add the input data, then run each notebook top to bottom. They share conventions but not state, and none depends on
-another having been run first. Note that `plot_waterfall_of_change.ipynb` takes 
-Table 1 differences as hard-coded numbers, so it must be updated by hand if Table 1 changes.
+Add the input data that is not committed (see below), create an empty `./output/` directory, which
+`DrawSchematicPlots.ipynb` writes to but does not create, then run each notebook top to bottom. They share
+conventions but not state, and none depends on another having been run first. Note that
+`plot_waterfall_of_change.ipynb` takes Table 1 differences as hard-coded numbers, so it must be updated by
+hand if Table 1 changes.
 
 ## Input data
 
-Most input files are **not** included in this repository. They are either too large for
-GitHub or are better cited at their own persistent identifier than redistributed here.
-Place them in `./input/` with the filenames below.
+Inputs live in `./input/`. Most of the observational data is committed, so the observation-only parts of
+the analysis run from a fresh clone apart from one file. The AR6 scenario data cannot be committed and must
+be downloaded separately.
 
-```
-python check_inputs.py        # verify every input is present and correctly named
-```
+### Committed to this repository
 
-**None of the inputs can be downloaded without a browser.** The two AR6 database files and
-the infiller database need an IIASA account and acceptance of the database terms; the
-Global Carbon Budget and ICOS files sit in dated release bundles whose URLs change; the
-IPCC figure data are distributed per-figure. GISTEMP is the sole exception and
-`CalcTCRE_eff.ipynb` already downloads and caches it on first run.
-
-`check_inputs.py` therefore does not fetch anything. It reports what is present, what is
-missing and where to get it, and it recognises the mangled filenames that browser and
-explorer downloads produce, so a misnamed file is reported as an exact rename rather than
-silently failing to match a path. It exits non-zero while anything needs attention. Worth
-running before `ApplyMethodsToAR6DB.ipynb`, where a bad path otherwise surfaces only after
-the database load.
-
-| File | Source | Download |
+| File | Contents | Source |
 |---|---|---|
-| `AR6_Scenarios_Database_World_v1.1.csv` | AR6 Scenarios Database, Byers et al. 2022, [doi:10.5281/zenodo.5886912](https://doi.org/10.5281/zenodo.5886912) | [IIASA explorer](https://data.ece.iiasa.ac.at/ar6/), account required |
-| `AR6_Scenarios_Database_metadata_indicators_v1.1.xlsx` | as above | as above |
-| `ar6_emissions_vetted_infillerdatabase.csv` | AR6 infiller database, [doi:10.5281/zenodo.6390768](https://doi.org/10.5281/zenodo.6390768) | [IIASA explorer](https://data.ece.iiasa.ac.at/ar6/), see note |
-| `Global_Carbon_Budget_2025_v0.7_plus_paper.xlsx` | Global Carbon Budget 2025, Friedlingstein et al., [doi:10.5194/essd-2025-659](https://doi.org/10.5194/essd-2025-659) | [globalcarbonbudget.org](https://globalcarbonbudget.org/carbonbudget/) |
-| `GCB2023_NFCE_plotdata.csv` | Global Carbon Budget 2023 national fossil emissions | [ICOS](https://www.icos-cp.eu/science-and-impact/global-carbon-budget/2023) |
-| `National_LandUseChange_Carbon_Emissions_2023v1.0.xlsx` | OSCAR land-use change emissions, GCB 2023 data supplement (ICOS) | as above |
-| `Temperature_IPCC_Figure2_11_panel_a.csv` | IPCC AR6 WGI Figure 2.11a, the four-dataset mean | [CEDA](https://catalogue.ceda.ac.uk/) |
-| `temperature_data.csv` | NASA GISTEMP | cached automatically on first run |
+| `Global_Carbon_Budget_2025_v0.7_plus_paper.xlsx` | Global fossil and land-use change CO2 emissions from 1959, sheet `Global Carbon Budget` | Global Carbon Budget 2025, Friedlingstein et al., [doi:10.5194/essd-2025-659](https://doi.org/10.5194/essd-2025-659) |
+| `National_LandUseChange_Carbon_Emissions_2023v1.0.xlsx` | Land-use change emissions before 1959, sheet `OSCAR` | OSCAR, GCB 2023 data supplement, [ICOS](https://www.icos-cp.eu/science-and-impact/global-carbon-budget/2023) |
+| `IPCC_Figure2_11_panel_a.csv` | AR6 four-dataset mean of global surface temperature, 1850 to 2020 | IPCC AR6 WGI Figure 2.11a, [CEDA](https://catalogue.ceda.ac.uk/) |
+| `temperature_data.csv` | GISTEMP v4 global annual anomaly, 1880 to 2025 | [NASA GISTEMP](https://data.giss.nasa.gov/gistemp/) |
+| `AERA-MIP_warming_cumemissions_20202050.csv` | Per-model ratio of warming to cumulative emissions over 2020 to 2050, in K per 1000 PgC, for the AERA-MIP 1.5 and 2.0 degrees C experiments, with Median, Min and Max rows at the foot. Read by `ApplyMethodsToAR6DB.ipynb` | AERA-MIP, as used in Silvy et al. 2024, [doi:10.5194/esd-15-1591-2024](https://doi.org/10.5194/esd-15-1591-2024) |
+| `AERA-MIP_warming_cumemissions_18502020.csv`, `AERA-MIP_warming_cumemissions_18502050.csv` | The same quantity over 1850 to 2020 and 1850 to 2050. Included for reference; no notebook reads them | as above |
 
-One further file, `AERA-MIP_warming_cumemissions_20202050.csv`, is committed to `./input/`
-rather than listed above. It holds per-model warming and cumulative emissions over 2020 to
-2050 derived from AERA-MIP, as used in Silvy et al. 2024,
-[doi:10.5194/esd-15-1591-2024](https://doi.org/10.5194/esd-15-1591-2024).
+The AERA-MIP values are per unit carbon; the notebooks divide by 3.664 to express them per 1000 GtCO2.
+
+`temperature_data.csv` doubles as the GISTEMP cache. `load_temperature_data()` in `CalcTCRE_eff.ipynb`
+reads it if present, so the committed vintage is what the analysis uses. Pass `refresh=True` to re-download
+the current GISTEMP release, bearing in mind that this changes the post-2020 end of the spliced series below
+and so every result that depends on it. `DrawSchematicPlots.ipynb` reads the file directly and never
+downloads it.
+
+If you use these files, cite them at their original sources above rather than at this repository.
+
+### To download
+
+| File | Used by | Source | Download |
+|---|---|---|---|
+| `AR6_Scenarios_Database_World_v1.1.csv` | all except the waterfall | AR6 Scenarios Database, Byers et al. 2022, [doi:10.5281/zenodo.5886912](https://doi.org/10.5281/zenodo.5886912) | [IIASA explorer](https://data.ece.iiasa.ac.at/ar6/), account required |
+| `AR6_Scenarios_Database_metadata_indicators_v1.1.xlsx` | `ApplyMethodsToAR6DB.ipynb`, `DrawSchematicPlots.ipynb` | as above | as above |
+| `1652361598937-ar6_emissions_vetted_infillerdatabase_10.5281-zenodo.6390768.csv` | all except the waterfall | AR6 infiller database, [doi:10.5281/zenodo.6390768](https://doi.org/10.5281/zenodo.6390768) | [IIASA explorer](https://data.ece.iiasa.ac.at/ar6/), see note |
+| `GCB2023_NFCE_plotdata.csv` | `CalcTCRE_eff.ipynb`, fossil emissions before 1959 | Global Carbon Budget 2023 national fossil emissions | [ICOS](https://www.icos-cp.eu/science-and-impact/global-carbon-budget/2023) |
+
+The infiller database is opened under the name the AR6 explorer gives it, timestamp prefix included, so keep
+that name rather than shortening it.
 
 For both AR6 database files and the infiller database, the Zenodo DOI is the **citation**,
 not the download route. Record 6390768 in particular carries restricted files behind a
@@ -69,13 +71,16 @@ Explorer. All three come from the IIASA explorer, which needs an account.
 Their terms also restrict redistribution of substantial parts of the data, so these three
 files must not be committed to this repository or included in a Zenodo archive of it.
 
-`load_temperature_data()` in `CalcTCRE_eff.ipynb` downloads GISTEMP and caches it to
-`./input/temperature_data.csv`. Pass `refresh=True` to re-download.
+Browser downloads often append ` (1)` to a filename, which will then not match the path a notebook opens.
 
-Filenames above are exactly what the notebooks open. If you download by browser you may
-get names with a trailing ` (1)`, or with a timestamp prefix from the AR6 explorer, which
-will not match. `check_inputs.py` recognises these mangled names and reports the exact
-rename needed.
+```
+python check_inputs.py        # verify every input is present and correctly named
+```
+
+`check_inputs.py` does not fetch anything. It reports what is present, what is missing and where to get it,
+and recognises common download-mangled names so it can report the exact rename needed. It exits non-zero
+while anything needs attention. Worth running before `ApplyMethodsToAR6DB.ipynb`, where a bad path otherwise
+surfaces only after the database load.
 
 ### The observational temperature series
 
@@ -164,13 +169,14 @@ the `.xlsx` inputs. `check_inputs.py` needs none of these and runs on a bare int
   definitions rather than enforced.
 - Notebook outputs are committed. Treat them as indicative, and rerun before citing any
   number, since a stored output can predate an edit to the cell above it.
-- Obtaining the inputs is a manual step and cannot be automated, because the AR6 files
-  require a registered account. `check_inputs.py` verifies them but cannot fetch them.
+- The AR6 scenario files need a registered account, so obtaining them is a manual step that
+  cannot be automated. `check_inputs.py` verifies them but cannot fetch them.
 
 ## Citation
 
 If you use this code, please cite the paper (reference to follow on acceptance) and the
-underlying data sources listed above, each at its own DOI.
+underlying data sources listed above, each at its own DOI. This includes the data files
+committed to `./input/`, which are redistributed here for convenience only.
 
 ## Licence
 
